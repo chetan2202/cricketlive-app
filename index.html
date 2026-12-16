@@ -12,9 +12,9 @@
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <title>CricketLive</title>
-    <script type="module" crossorigin src="./assets/index-DQWpg0dI.js"></script>
+    <script type="module" crossorigin src="./assets/index-CEVnlt-J.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-v6x2lC9I.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-mNClI9BY.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-BgPejZnk.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <canvas id="game"></canvas>
@@ -88,7 +88,7 @@
       </div>
       <div class="touch-buttons bat-only">
         <button class="tbtn tbtn-back" id="t-back">BACK</button>
-        <button class="tbtn tbtn-run" id="t-run">RUN</button>
+        <button class="tbtn tbtn-field" id="t-field">FIELD</button>
         <button class="tbtn tbtn-loft" id="t-loft">LOFT</button>
         <button class="tbtn tbtn-hit" id="t-hit">HIT</button>
       </div>
@@ -196,6 +196,14 @@
         <button class="cta" id="btn-resume">Resume</button>
         <button class="ghost" id="btn-restart">Restart match</button>
         <button class="ghost" id="btn-quit">Main menu</button>
+      </div>
+    </div>
+
+    <!-- Field view (batting, between balls) -->
+    <div id="field" class="overlay hidden">
+      <div class="panel field-panel">
+        <div id="field-body"></div>
+        <button class="cta" id="btn-field-close">Back to the game</button>
       </div>
     </div>
 
