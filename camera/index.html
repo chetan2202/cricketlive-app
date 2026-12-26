@@ -2,54 +2,108 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CricketLive - camera</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>CricketLive</title>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="../assets/camera-brTjzd7C.js"></script>
-    <link rel="modulepreload" crossorigin href="../assets/modulepreload-polyfill-B5Qt9EMX.js">
-    <link rel="modulepreload" crossorigin href="../assets/three-CxhESIdi.js">
-    <link rel="stylesheet" crossorigin href="../assets/camera-BrFsRFq2.css">
+    <script type="module" crossorigin src="../assets/camera-B69Ys2R2.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/three-B1Oywbpd.js">
+    <link rel="modulepreload" crossorigin href="../assets/device-CZMfM2qj.js">
+    <link rel="stylesheet" crossorigin href="../assets/device-aiKDMJCu.css">
+    <link rel="stylesheet" crossorigin href="../assets/camera-C1F2v5SH.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <canvas id="scene"></canvas>
 
     <div id="hud" hidden>
-      <div id="score"><span id="runs">0/0</span><span id="overs">0.0 ov</span></div>
+      <!-- The main game's scorecard (src/ui/scorebug.css). -->
+      <div class="scorebug">
+        <div class="sbg-main"><span class="sbg-team" id="sbg-team"></span><span class="sbg-score" id="sbg-score">0/0</span><span class="sbg-overs" id="sbg-overs">0.0</span></div>
+        <div class="sbg-chase" id="sbg-chase"></div>
+        <div class="sbg-batters"><div id="sbg-b0"></div><div id="sbg-b1"></div></div>
+        <div class="sbg-bowler" id="sbg-bowler"></div>
+        <div class="sbg-over" id="sbg-over"></div>
+      </div>
+      <div id="honour" hidden><b id="honour-title"></b><span id="honour-text"></span></div>
+      <div id="over" hidden>
+        <h2>Innings over</h2>
+        <p id="over-score"></p>
+        <p id="over-extra"></p>
+        <table><tbody id="over-table"></tbody></table>
+        <button id="btn-again">Play again</button>
+        <button id="btn-over-setup">Setup</button>
+      </div>
       <div id="nets" hidden></div>
       <div id="prompt"></div>
       <div id="headline"></div>
+      <div id="six" hidden></div>
+      <div id="field" hidden>
+        <h2 id="field-title">The field</h2>
+        <canvas id="field-map"></canvas>
+        <p id="field-text"></p>
+        <button id="btn-resume">Back to the game (F)</button>
+      </div>
+      <div id="sync" hidden>
+        <h2 id="sync-title"></h2>
+        <p id="sync-text"></p>
+        <p id="sync-count"></p>
+        <button id="btn-sync-recal">Recalibrate now</button>
+        <button id="btn-sync-keep">Keep playing</button>
+      </div>
       <div id="card" hidden>
         <div id="card-name"></div>
         <div class="row"><span>Timing</span><b id="card-timing"></b></div>
+        <div class="row"><span>Ball</span><b id="card-fit"></b></div>
         <div class="row"><span>Power</span><b id="card-power"></b></div>
         <div class="row"><span>Head</span><b id="card-head"></b></div>
       </div>
-      <div id="cam">
-        <canvas id="overlay" width="320" height="240"></canvas>
+      <!-- The player's own camera picture (added by main.ts); hidden when there is no camera. -->
+      <div id="cam" hidden>
         <div id="cam-info"></div>
       </div>
+      <button id="btn-run" hidden>RUN</button>
       <div id="tools">
+        <button id="btn-running" hidden></button>
+        <button id="btn-full" hidden>Full screen</button>
+        <button id="btn-field">Field (F)</button>
         <button id="btn-mute">Sound on</button>
         <button id="btn-record">Record</button>
         <button id="btn-recal">Recalibrate</button>
         <button id="btn-setup">Setup</button>
         <button id="btn-home">Main game</button>
       </div>
-      <div id="keys-help" hidden>Space drive &middot; P pull &middot; L lofted &middot; M sound</div>
+      <div id="keys-help" hidden></div>
     </div>
 
+    <!-- Phones: the main game's controls. -->
+    <div id="touch" hidden>
+      <div id="stick-zone"><div id="stick-base"><div id="stick-knob"></div></div></div>
+      <div id="touch-buttons">
+        <button class="tbtn" id="t-back">BACK</button>
+        <button class="tbtn" id="t-field">FIELD</button>
+        <button class="tbtn" id="t-loft">LOFT</button>
+        <button class="tbtn" id="t-hit">HIT</button>
+      </div>
+    </div>
+    <div id="rotate" hidden><div>Turn your phone sideways for the best view<br /><button id="btn-rotate-ok">Play anyway</button></div></div>
+
     <div id="setup">
-      <h1>CricketLive: play with your camera</h1>
-      <p class="sub">Stand 2-3 m from the camera, side-on like at the crease, holding a light plastic or foam bat.
+      <h1 id="setup-title">CricketLive</h1>
+      <p id="loading">Loading...</p>
+      <p class="sub" id="setup-intro">Stand 2-3 m from the camera, side-on like at the crease, holding a light plastic or foam bat.
         Keep clear space all around you.</p>
-      <fieldset>
+      <fieldset id="setup-source">
         <legend>Input</legend>
         <label><input type="radio" name="source" value="webcam" checked /> Webcam</label>
         <label><input type="radio" name="source" value="keys" /> Keyboard batter (no camera)</label>
         <label><input type="radio" name="source" value="replay" /> Replay a recording</label>
         <input type="file" id="replay-file" accept="application/json" hidden />
       </fieldset>
-      <fieldset>
+      <fieldset id="setup-mode">
+        <legend>Mode</legend>
+        <label><input type="radio" name="mode" value="match" checked /> Match (a full innings)</label>
+        <label><input type="radio" name="mode" value="practice" /> Practice (bat on when out; shows your shot, timing and tips)</label>
+      </fieldset>
+      <fieldset id="setup-hand">
         <legend>Batting</legend>
         <label><input type="radio" name="hand" value="right" checked /> Right-handed</label>
         <label><input type="radio" name="hand" value="left" /> Left-handed</label>
@@ -60,8 +114,14 @@
         <label><input type="radio" name="level" value="club" /> Club (110 km/h)</label>
         <label><input type="radio" name="level" value="pro" /> Pro (138 km/h)</label>
       </fieldset>
+      <fieldset id="setup-running" hidden>
+        <legend>Running between the wickets</legend>
+        <label><input type="radio" name="running" value="manual" checked /> <span id="running-text">I call the runs (R, Space or the RUN button; you can be run out)</span></label>
+        <label><input type="radio" name="running" value="auto" /> Auto (the computer takes the runs that are safe)</label>
+      </fieldset>
+      <p id="setup-keys" class="sub" hidden></p>
       <button id="btn-start">Start</button>
-      <p class="back"><a href="../">Back to the keyboard and touch game</a></p>
+      <p class="back"><a href="../">Back to the main menu</a></p>
       <p id="setup-error"></p>
     </div>
 
